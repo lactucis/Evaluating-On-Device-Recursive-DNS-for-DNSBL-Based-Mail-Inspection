@@ -1,0 +1,3 @@
+; Root hints pointing to the test root server.
+.               3600000  NS  a.root.test.
+a.root.test.    3600000  A   10.10.9.1

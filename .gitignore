@@ -1,0 +1,22 @@
+# Only the experiment code is tracked. Manuscript, results, downloads and notes stay local.
+/*
+!/README.md
+!/.gitignore
+!/.gitattributes
+!/testbed/
+!/e0/
+!/figures/
+
+/testbed/README.md
+/testbed/experiments/PLAN.md
+
+/e0/*
+!/e0/setup_e0.ps1
+!/e0/run_e0.ps1
+!/e0/conf/
+/e0/conf/named.conf
+
+/figures/*
+!/figures/make_result_figs.py
+
+__pycache__/

@@ -1,0 +1,9 @@
+; bl.test as seen by the emulated public resolver (configuration A, --policy block).
+; Every name returns the policy code 127.255.255.254, the value Spamhaus documents for
+; queries arriving through public/open resolvers.
+$TTL 300
+@   IN SOA ns.bl.test. hostmaster.bl.test. 1 3600 600 86400 300
+@   IN NS  ns.bl.test.
+ns  IN A   10.10.9.4
+*   IN A   127.255.255.254
+*   IN TXT "query refused: public resolver (testbed emulation)"

@@ -1,0 +1,41 @@
+// E0 field test: local BIND 9.16.37 (Windows x64) as a recursive resolver at 127.0.0.1.
+// Template: setup_e0.ps1 writes conf/named.conf from this file, replacing @E0@ with the e0 folder.
+// No forwarders: the resolver performs iterative resolution from the built-in root hints.
+// The original named.conf of the source manuscript is not available; options not listed here
+// keep the BIND 9.16 defaults (e.g. qname-minimization relaxed).
+//
+// DNSSEC trust anchor (2026-11-26): the root key built into BIND 9.16.37 (KSK-2017, tag 20326)
+// no longer signs the root DNSKEY set, which has been signed by KSK-2024 (tag 38696) since the
+// 2026 root key rollover; with the built-in key every lookup failed validation (SERVFAIL).
+// The anchors below are the current IANA root trust anchors (data.iana.org/root-anchors/
+// root-anchors.xml, saved in e0/download). The tag-38696 digest was also recomputed with
+// dnssec-dsfromkey from the root DNSKEY set and matched. "dnssec-validation yes" uses these
+// configured anchors instead of the built-in key; validation itself is unchanged.
+// initial-ds: BIND starts from these digests and tracks later key changes (RFC 5011) in the run directory.
+include "@E0@/run/rndc.key";
+
+trust-anchors {
+    . initial-ds 20326 8 2 "E06D44B80B8F1D39A95C0B0D7C65D08458E880409BBC683457104237C7F8EC8D";
+    . initial-ds 38696 8 2 "683D2D0ACB8C9B712A1948B27F741219298D0A450D612C483AF444A4C0FB2B16";
+};
+
+options {
+    directory "@E0@/run";
+    pid-file "@E0@/run/named.pid";
+    session-keyfile "@E0@/run/session.key";
+    listen-on port 53 { 127.0.0.1; };
+    listen-on-v6 { none; };
+    recursion yes;
+    dnssec-validation yes;
+    // Windows with Hyper-V/WSL reserves blocks of UDP ports (netsh int ipv4 show excludedportrange
+    // protocol=udp); on the measurement host they lay in 50000-53608. Source ports drawn from these
+    // blocks fail with "permission denied" (one SERVFAIL in the first E0 run, 2026-11-26 17:17), so
+    // query source ports are taken from a range above them. setup_e0.ps1 warns if this range overlaps.
+    use-v4-udp-ports { range 54000 65535; };
+    allow-query { 127.0.0.1; };
+    allow-recursion { 127.0.0.1; };
+};
+
+controls {
+    inet 127.0.0.1 port 953 allow { 127.0.0.1; } keys { "e0-key"; };
+};

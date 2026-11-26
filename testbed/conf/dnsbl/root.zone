@@ -1,0 +1,7 @@
+; Test root zone. Only bl.test is delegated; every other name returns NXDOMAIN.
+$TTL 86400
+@               IN SOA  a.root.test. hostmaster.root.test. 1 3600 600 86400 3600
+@               IN NS   a.root.test.
+a.root.test.    IN A    10.10.9.1
+bl.test.        IN NS   ns.bl.test.
+ns.bl.test.     IN A    10.10.9.4
